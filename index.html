@@ -18,13 +18,33 @@
       Menunggu kartu RFID di-tap...
     </section>
 
-    <!-- Pencarian / Filter -->
-    <section class="toolbar">
-      <input type="text" id="searchInput" placeholder="Cari NIM/NIP, Nama, atau No. Plat..." />
+    <!-- Kartu ringkasan status parkir -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span>Total Kendaraan</span>
+        <strong id="totalCount">3</strong>
+      </div>
+      <div class="summary-card">
+        <span>Sedang Parkir</span>
+        <strong id="insideCount">2</strong>
+      </div>
+      <div class="summary-card">
+        <span>Sudah Keluar</span>
+        <strong id="outsideCount">1</strong>
+      </div>
     </section>
 
-    <!-- Tabel Riwayat Parkir -->
-    <section>
+    <!-- Kolom pencarian riwayat parkir -->
+    <section class="toolbar">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Cari NIM/NIP, Nama, atau No. Plat..."
+      />
+    </section>
+
+    <!-- Tabel riwayat parkir -->
+    <section class="table-wrapper">
       <table>
         <thead>
           <tr>
@@ -45,7 +65,25 @@
             <td>B 1234 XYZ</td>
             <td>2026-12-24 08:00</td>
             <td>-</td>
-            <td><span class="badge-in">didalam</span></td>
+            <td><span class="badge badge-inside">didalam</span></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>202515014</td>
+            <td>Nadia Putri</td>
+            <td>B 4821 KLM</td>
+            <td>2026-12-24 08:25</td>
+            <td>-</td>
+            <td><span class="badge badge-inside">didalam</span></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>1988041201</td>
+            <td>Budi Santoso</td>
+            <td>B 9012 DEF</td>
+            <td>2026-12-24 07:30</td>
+            <td>2026-12-24 11:15</td>
+            <td><span class="badge badge-outside">keluar</span></td>
           </tr>
         </tbody>
       </table>
