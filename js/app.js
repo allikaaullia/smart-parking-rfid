@@ -27,3 +27,96 @@ if (searchInput) {
     });
   });
 }
+
+function formatNow() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function updateSummary() {
+  const totalEl = document.getElementById("totalCount");
+  const insideEl = document.getElementById("insideCount");
+  const outsideEl = document.getElementById("outsideCount");
+  const rows = document.querySelectorAll("#riwayatTableBody tr");
+
+  if (!totalEl || !insideEl || !outsideEl) return;
+
+  let inside = 0;
+  let outside = 0;
+
+  rows.forEach((row) => {
+    const statusText = row.cells[6]?.textContent.trim().toLowerCase();
+    if (statusText === "didalam") inside += 1;
+    if (statusText === "keluar") outside += 1;
+  });
+
+  totalEl.textContent = String(rows.length);
+  insideEl.textContent = String(inside);
+  outsideEl.textContent = String(outside);
+}
+
+const tapInBtn = document.getElementById("tapInBtn");
+const tapOutBtn = document.getElementById("tapOutBtn");
+const statusBanner = document.getElementById("statusBanner");
+
+if (tapInBtn) {
+  tapInBtn.addEventListener("click", function () {
+    const idVal = document.getElementById("simIdInput").value.trim() || "202515099";
+    const nameVal = document.getElementById("simNameInput").value.trim() || "Pengguna RFID";
+    const plateVal = document.getElementById("simPlateInput").value.trim() || "B 7788 RF";
+    const tbody = document.getElementById("riwayatTableBody");
+
+    if (!tbody) return;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${tbody.rows.length + 1}</td>
+      <td>${idVal}</td>
+      <td>${nameVal}</td>
+      <td>${plateVal}</td>
+      <td>${formatNow()}</td>
+      <td>-</td>
+      <td><span class="badge badge-inside">didalam</span></td>
+    `;
+    tbody.appendChild(tr);
+
+    if (statusBanner) {
+      statusBanner.textContent = `Tap MASUK berhasil: ${nameVal} (${plateVal})`;
+    }
+    updateSummary();
+  });
+}
+
+if (tapOutBtn) {
+  tapOutBtn.addEventListener("click", function () {
+    const query = (
+      document.getElementById("simIdInput").value.trim() ||
+      document.getElementById("simPlateInput").value.trim()
+    ).toLowerCase();
+    const rows = Array.from(document.querySelectorAll("#riwayatTableBody tr"));
+
+    const targetRow = rows.find((row) => {
+      const statusText = row.cells[6]?.textContent.trim().toLowerCase();
+      if (statusText !== "didalam") return false;
+      if (!query) return true;
+      return (
+        row.cells[1]?.textContent.toLowerCase().includes(query) ||
+        row.cells[3]?.textContent.toLowerCase().includes(query)
+      );
+    });
+
+    if (targetRow) {
+      targetRow.cells[5].textContent = formatNow();
+      targetRow.cells[6].innerHTML = '<span class="badge badge-outside">keluar</span>';
+      if (statusBanner) {
+        statusBanner.textContent = `Tap KELUAR berhasil: ${targetRow.cells[2].textContent} (${targetRow.cells[3].textContent})`;
+      }
+      updateSummary();
+    } else if (statusBanner) {
+      statusBanner.textContent = "Tidak ada kendaraan berstatus 'didalam' yang cocok untuk tap keluar.";
+    }
+  });
+}
+
+updateSummary();
