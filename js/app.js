@@ -90,32 +90,72 @@ if (tapInBtn) {
 
 if (tapOutBtn) {
   tapOutBtn.addEventListener("click", function () {
-    const query = (
-      document.getElementById("simIdInput").value.trim() ||
-      document.getElementById("simPlateInput").value.trim()
-    ).toLowerCase();
+    const idVal = document.getElementById("simIdInput").value.trim().toLowerCase();
+    const nameVal = document.getElementById("simNameInput").value.trim().toLowerCase();
+    const plateVal = document.getElementById("simPlateInput").value.trim().toLowerCase();
+    const query = idVal || nameVal || plateVal;
+
     const rows = Array.from(document.querySelectorAll("#riwayatTableBody tr"));
 
-    const targetRow = rows.find((row) => {
+    const insideRows = rows.filter((row) => {
       const statusText = row.cells[6]?.textContent.trim().toLowerCase();
-      if (statusText !== "didalam") return false;
-      if (!query) return true;
-      return (
-        row.cells[1]?.textContent.toLowerCase().includes(query) ||
-        row.cells[3]?.textContent.toLowerCase().includes(query)
-      );
+      return statusText === "didalam";
     });
 
-    if (targetRow) {
-      targetRow.cells[5].textContent = formatNow();
-      targetRow.cells[6].innerHTML = '<span class="badge badge-outside">keluar</span>';
+    const matches = insideRows.filter((row) => {
+      if (!query) return true;
+      const nimText = row.cells[1]?.textContent.toLowerCase() || "";
+      const namaText = row.cells[2]?.textContent.toLowerCase() || "";
+      const platText = row.cells[3]?.textContent.toLowerCase() || "";
+
+      const matchId = !idVal || nimText.includes(idVal);
+      const matchName = !nameVal || namaText.includes(nameVal);
+      const matchPlate = !plateVal || platText.includes(plateVal);
+
+      return matchId && matchName && matchPlate;
+    });
+
+    if (matches.length === 0) {
       if (statusBanner) {
-        statusBanner.textContent = `Tap KELUAR berhasil: ${targetRow.cells[2].textContent} (${targetRow.cells[3].textContent})`;
+        statusBanner.textContent = "Tidak ada kendaraan berstatus 'didalam' yang cocok untuk tap keluar.";
       }
-      updateSummary();
-    } else if (statusBanner) {
-      statusBanner.textContent = "Tidak ada kendaraan berstatus 'didalam' yang cocok untuk tap keluar.";
+      return;
     }
+
+    let targetRow = matches[0];
+
+    if (matches.length > 1) {
+      const opsiTeks = matches
+        .map((row, idx) => {
+          const noUrut = idx + 1;
+          const nim = row.cells[1]?.textContent.trim();
+          const nama = row.cells[2]?.textContent.trim();
+          const plat = row.cells[3]?.textContent.trim();
+          return `${noUrut}. ${nama} | NIM/NIP: ${nim} | Plat: ${plat}`;
+        })
+        .join("\n");
+
+      const pilihan = window.prompt(
+        `Ditemukan ${matches.length} kendaraan 'didalam' yang cocok:\n\n${opsiTeks}\n\nKetik nomor urut (1-${matches.length}) yang akan tap keluar:`
+      );
+
+      const nomorDipilih = Number(pilihan);
+      if (!pilihan || Number.isNaN(nomorDipilih) || nomorDipilih < 1 || nomorDipilih > matches.length) {
+        if (statusBanner) {
+          statusBanner.textContent = "Tap keluar dibatalkan: silakan pilih nomor kendaraan yang sesuai (atau isi NIM/No. Plat spesifik).";
+        }
+        return;
+      }
+
+      targetRow = matches[nomorDipilih - 1];
+    }
+
+    targetRow.cells[5].textContent = formatNow();
+    targetRow.cells[6].innerHTML = '<span class="badge badge-outside">keluar</span>';
+    if (statusBanner) {
+      statusBanner.textContent = `Tap KELUAR berhasil: ${targetRow.cells[2].textContent} (${targetRow.cells[3].textContent})`;
+    }
+    updateSummary();
   });
 }
 
