@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Smart Parking RFID</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h2>Smart Parking Management System</h2>
+    <button id="logoutBtn" class="btn-danger">Logout</button>
+  </header>
+
+  <main class="container">
+    <!-- Notifikasi saat tap kartu terjadi -->
+    <section id="statusBanner" class="banner">
+      Menunggu kartu RFID di-tap...
+    </section>
+
+    <!-- Pencarian / Filter -->
+    <section class="toolbar">
+      <input type="text" id="searchInput" placeholder="Cari NIM/NIP, Nama, atau No. Plat..." />
+    </section>
+
+    <!-- Tabel Riwayat Parkir -->
+    <section>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NIM / NIP</th>
+            <th>Nama Pengguna</th>
+            <th>No. Plat</th>
+            <th>Waktu Masuk</th>
+            <th>Waktu Keluar</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="riwayatTableBody">
+          <tr>
+            <td>1</td>
+            <td>202515006</td>
+            <td>Contoh Mahasiswa</td>
+            <td>B 1234 XYZ</td>
+            <td>2026-12-24 08:00</td>
+            <td>-</td>
+            <td><span class="badge-in">didalam</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
